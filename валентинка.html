@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Валентинка</title>
+    <style>
+        /* Общие сбросы и база */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Страницы — каждая занимает весь экран */
+        .page {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            width: 100%;
+            padding: 20px 16px 30px;
+            background-color: white;
+            position: relative;
+            z-index: 50;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        /* --- СТРАНИЦА 1 --- */
+        .header-text {
+            font-size: 18px;
+            font-weight: 500;
+            text-align: center;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            color: #b3002d;
+            line-height: 1.4;
+            max-width: 320px;
+        }
+
+        .big-heart {
+            font-size: 120px;
+            color: #e32636;
+            line-height: 1;
+            margin: 10px 0 10px;
+            text-shadow: 0 8px 20px rgba(227, 38, 54, 0.3);
+            animation: pulse 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            width: 100%;
+            max-width: 320px;
+            margin: 25px 0 30px;
+        }
+
+        .btn {
+            flex: 0 1 auto;
+            min-width: 120px;
+            padding: 14px 12px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            background-color: #d32f2f;
+            border: none;
+            border-radius: 40px;
+            box-shadow: 0 6px 0 #8b1e1e, 0 8px 18px rgba(0,0,0,0.15);
+            transition: all 0.06s;
+            touch-action: manipulation;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #8b1e1e, 0 8px 18px rgba(0,0,0,0.1);
+        }
+
+        /* Прогресс-бар (ползунок) */
+        .progress-container {
+            width: 85%;
+            max-width: 340px;
+            height: 24px;
+            background-color: #f0f0f0;
+            border-radius: 30px;
+            margin: 15px auto 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff5e6b, #d32f2f);
+            border-radius: 30px;
+            transition: width 0.1s linear; /* для плавности при сбросе */
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: #777;
+            margin-top: 6px;
+            text-align: center;
+        }
+
+        /* --- СТРАНИЦА 2 --- */
+        .poem {
+            max-width: 340px;
+            margin: 30px auto 25px;
+            padding: 25px 20px;
+            background: rgba(255, 230, 235, 0.6);
+            border-radius: 36px;
+            box-shadow: 0 8px 20px rgba(227, 38, 54, 0.1);
+            border: 1px solid #ffe0e5;
+        }
+
+        .poem p {
+            font-size: 17px;
+            line-height: 1.7;
+            color: #4a1a1a;
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .poem p:last-child {
+            margin-bottom: 0;
+            font-weight: 600;
+            color: #b01c2e;
+        }
+
+        .small-heart {
+            font-size: 60px;
+            color: #e63946;
+            margin-top: 25px;
+            text-shadow: 0 4px 12px rgba(230, 57, 70, 0.4);
+            animation: gentleFloat 3s infinite alternate;
+        }
+
+        @keyframes gentleFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        /* --- АНИМАЦИЯ СЕРДЕЧЕК (фон) --- */
+        #hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            overflow: hidden;
+        }
+
+        #hearts.active {
+            display: block;
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -10%;
+            font-size: 24px;
+            color: #ffb3b3;
+            opacity: 0.6;
+            user-select: none;
+            animation: floatUp linear infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-120vh) rotate(600deg);
+                opacity: 0;
+            }
+        }
+
+        /* Адаптация для очень маленьких экранов */
+        @media (max-width: 380px) {
+            .btn {
+                min-width: 100px;
+                padding: 12px 8px;
+                font-size: 16px;
+            }
+            .big-heart {
+                font-size: 100px;
+            }
+            .header-text {
+                font-size: 17px;
+            }
+        }
+
+        /* Подпись под прогрессом */
+        .loading-hint {
+            color: #888;
+            font-size: 13px;
+            margin-top: 8px;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ❤️ Плавающие сердечки (фон) ❤️ -->
+    <div id="hearts" class="active"></div>
+
+    <!-- СТРАНИЦА 1 (главная) -->
+    <div id="page1" class="page active">
+        <div class="header-text">
+            Этот букет самой очаровательной девушке на этом свете
+        </div>
+        <div class="big-heart">❤️</div>
+        
+        <div class="buttons">
+            <button id="btn1" class="btn">Кнопка 1</button>
+            <button id="btn2" class="btn">Кнопка 2</button>
+        </div>
+
+        <!-- Ползунок загрузки -->
+        <div class="progress-container">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div class="loading-hint">❣️ удерживай обе кнопки ❣️</div>
+    </div>
+
+    <!-- СТРАНИЦА 2 (стихи) изначально скрыта -->
+    <div id="page2" class="page">
+        <div class="poem">
+            <p>Не купил я валентинку —</p>
+            <p>в магазинах их полно,</p>
+            <p>Показать любовь красиво</p>
+            <p>Не сумело бы оно.</p>
+            <p>Я решил всё сделать сам,</p>
+            <p>Написав стишок прекрасный,</p>
+            <p>Где хотел тебе сказать:</p>
+            <p>Ты — мой самый тёплый вечер,</p>
+            <p>Мой рассвет в конце зимы.</p>
+            <p>Никакие в мире свечи</p>
+            <p>Не нужны, когда есть ты.</p>
+        </div>
+        <div class="small-heart">❤️</div>
+    </div>
+
+    <script>
+        (function() {
+            "use strict";
+
+            // ---------- ЭЛЕМЕНТЫ ----------
+            const heartsContainer = document.getElementById('hearts');
+            const page1 = document.getElementById('page1');
+            const page2 = document.getElementById('page2');
+            const btn1 = document.getElementById('btn1');
+            const btn2 = document.getElementById('btn2');
+            const progressFill = document.getElementById('progress-fill');
+
+            // ---------- СОСТОЯНИЕ КНОПОК И ПРОГРЕССА ----------
+            let btn1Pressed = false;
+            let btn2Pressed = false;
+
+            let animFrameId = null;
+            let progressStartTime = null;
+            let progressCompleted = false;   // флаг, чтобы не перезапустить после завершения
+
+            // ---------- ГЕНЕРАЦИЯ ПЛАВАЮЩИХ СЕРДЕЧЕК (30 штук) ----------
+            function createHearts(count = 30) {
+                heartsContainer.innerHTML = ''; // очистим
+                for (let i = 0; i < count; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.textContent = '❤️'; 
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.bottom = Math.random() * 20 + '%'; // старт от низа
+                    heart.style.fontSize = (Math.floor(Math.random() * 24) + 16) + 'px'; // 16-40px
+                    heart.style.animationDuration = (Math.random() * 5 + 4) + 's'; // 4-9 сек
+                    heart.style.animationDelay = (Math.random() * 5) + 's';
+                    heart.style.opacity = Math.random() * 0.5 + 0.3; // 0.3-0.8
+                    heart.style.color = `hsl(${Math.floor(Math.random() * 20 + 340)}, 80%, 70%)`; // красноватые оттенки
+                    heartsContainer.appendChild(heart);
+                }
+            }
+            createHearts(32);  // сразу создаём
+
+            // ---------- СБРОС ПРОГРЕССА (остановить анимацию и width = 0) ----------
+            function resetProgress() {
+                if (animFrameId) {
+                    cancelAnimationFrame(animFrameId);
+                    animFrameId = null;
+                }
+                progressStartTime = null;
+                progressFill.style.width = '0%';
+                progressCompleted = false;
+            }
+
+            // ---------- ОСТАНОВКА ПРОГРЕССА С ВОЗМОЖНОСТЬЮ СБРОСА ----------
+            function stopProgress(reset = true) {
+                if (animFrameId) {
+                    cancelAnimationFrame(animFrameId);
+                    animFrameId = null;
+                }
+                progressStartTime = null;
+                if (reset) {
+                    progressFill.style.width = '0%';
+                }
+                progressCompleted = false;
+            }
+
+            // ---------- ЗАВЕРШЕНИЕ ПРОГРЕССА (5 сек прошло) ----------
+            function completeProgress() {
+                if (progressCompleted) return; // уже завершён
+                progressCompleted = true;
+                stopProgress(false); // останавливаем анимацию, но ширину не сбрасываем (оставляем 100%)
+                
+                // 🎉 ПЕРЕКЛЮЧАЕМСЯ НА СТРАНИЦУ 2
+                page1.classList.remove('active');
+                page2.classList.add('active');
+
+                // Отключаем плавающие сердечки (они же были на странице 1)
+                heartsContainer.classList.remove('active');
+
+                // Через 10 секунд снова включаем анимацию сердечек на странице 2
+                setTimeout(() => {
+                    heartsContainer.classList.add('active');
+                }, 10000); // 10 000 мс
+
+                // Сбрасываем состояния кнопок на всякий случай
+                btn1Pressed = false;
+                btn2Pressed = false;
+            }
+
+            // ---------- ЗАПУСК ПРОГРЕССА (requestAnimationFrame) ----------
+            function startProgress() {
+                // Если уже завершили прогресс ранее — не запускаем
+                if (progressCompleted) return;
+                // Если уже запущена анимация — не дублируем
+                if (animFrameId) return;
+
+                // Сбросим ширину на 0 перед стартом
+                progressFill.style.width = '0%';
+                progressStartTime = null;
+
+                function step(timestamp) {
+                    // ВАЖНО: в каждом кадре проверяем, зажаты ли ОБЕ кнопки
+                    if (!btn1Pressed || !btn2Pressed) {
+                        // Если хоть одну отпустили — стоп и сброс
+                        stopProgress(true);
+                        return;
+                    }
+
+                    if (!progressStartTime) {
+                        progressStartTime = timestamp;
+                    }
+
+                    const elapsed = timestamp - progressStartTime;
+                    let percent = Math.min((elapsed / 5000) * 100, 100);
+                    progressFill.style.width = percent + '%';
+
+                    if (percent >= 100) {
+                        // Прогресс заполнен! Переход на страницу 2
+                        completeProgress();
+                    } else {
+                        // Продолжаем анимацию
+                        animFrameId = requestAnimationFrame(step);
+                    }
+                }
+
+                animFrameId = requestAnimationFrame(step);
+            }
+
+            // ---------- ОБРАБОТЧИКИ НАЖАТИЙ / ОТПУСКАНИЯ (МЫШЬ + ТАЧ) ----------
+            function setButtonState(buttonId, pressed) {
+                if (buttonId === 'btn1') {
+                    btn1Pressed = pressed;
+                } else if (buttonId === 'btn2') {
+                    btn2Pressed = pressed;
+                }
+
+                // Проверяем условие: обе кнопки зажаты одновременно?
+                if (btn1Pressed && btn2Pressed) {
+                    // Если прогресс уже завершён — игнорируем
+                    if (!progressCompleted) {
+                        startProgress();
+                    }
+                } else {
+                    // Если не обе — сбрасываем прогресс
+                    stopProgress(true);
+                }
+            }
+
+            // Обработчики для мыши
+            btn1.addEventListener('mousedown', (e) => {
+                e.preventDefault(); // на мобильных не мешает
+                setButtonState('btn1', true);
+            });
+            btn2.addEventListener('mousedown', (e) => {
+                e.preventDefault();
+                setButtonState('btn2', true);
+            });
+
+            // Глобальный mouseup — определяем, какая кнопка отпущена
+            window.addEventListener('mouseup', (e) => {
+                const target = e.target;
+                if (target === btn1) {
+                    setButtonState('btn1', false);
+                } else if (target === btn2) {
+                    setButtonState('btn2', false);
+                } else {
+                    // Отпустили вне кнопок — сбрасываем обе (теряем нажатие)
+                    if (btn1Pressed || btn2Pressed) {
+                        btn1Pressed = false;
+                        btn2Pressed = false;
+                        stopProgress(true);
+                    }
+                }
+            });
+
+            // ---- Touch события (мобильные) ----
+            btn1.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                setButtonState('btn1', true);
+            });
+            btn2.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                setButtonState('btn2', true);
+            });
+
+            btn1.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                setButtonState('btn1', false);
+            });
+            btn2.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                setButtonState('btn2', false);
+            });
+
+            // Если касание прервано (touchcancel) — сбрасываем обе кнопки
+            window.addEventListener('touchcancel', (e) => {
+                btn1Pressed = false;
+                btn2Pressed = false;
+                stopProgress(true);
+            });
+
+            // Дополнительная защита: если мышь покидает кнопку и отпускается вне,
+            // mouseup выше сработает, но target не btn1/btn2 -> сбросим всё.
+            // Также сброс при потере фокуса окна
+            window.addEventListener('blur', () => {
+                btn1Pressed = false;
+                btn2Pressed = false;
+                stopProgress(true);
+            });
+
+            // ---------- ДОПОЛНИТЕЛЬНО: при старте страницы 1 сердечки активны ----------
+            // Они уже активны (класс active стоит в HTML). 
+            // При перезагрузке навигации — всё ок.
+
+            // ---------- ПЛАВНЫЙ СБРОС, ЕСЛИ ПЫТАЛИСЬ НАЖАТЬ ДО ЗАВЕРШЕНИЯ ----------
+            // При переходе на страницу 2 уже сбросили флаги.
+        })();
+    </script>
+</body>
+</html>
